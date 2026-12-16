@@ -37,3 +37,13 @@
 4. 저장소에 커밋/푸시하면 커스텀 와인색 마커가 표시됩니다.
 
 주의: 브라우저에 전달되는 API 키는 완전히 비밀로 둘 수 없습니다. 반드시 HTTP referrer 제한과 API 제한을 설정하세요.
+
+
+## MAP 초록색 영역 정밀 정렬
+`assets/map-base.webp`(1080×1920)에서 초록색 크로마키 영역의 실제 픽셀 경계를 이미지 분석으로 확인해 지도 프레임을 동일하게 맞췄습니다.
+- left: 114px
+- top: 291px
+- width: 862px
+- height: 940px
+- border-radius: 54px
+기본 지도 iframe이 먼저 표시되며, API 키를 설정하면 Google Maps JavaScript 지도로 전환되어 와인색 커스텀 마커가 표시됩니다.
