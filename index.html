@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#d98f8b">
+<title>DOHAN — 1st Anniversary Café</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+ integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{--wine:#71343d;--cream:#f5e9d8}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#eadccf}
+#viewport{position:fixed;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#app{position:relative;width:1080px;height:1920px;flex:none;transform-origin:center center;background:var(--cream);overflow:hidden}
+#screen{position:absolute;inset:0;width:1080px;height:1920px;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.hit{position:absolute;z-index:20;display:block;background:transparent;border:0;outline:0;box-shadow:none;border-radius:0;-webkit-tap-highlight-color:transparent;appearance:none}
+.hit:hover,.hit:focus,.hit:focus-visible,.hit:active{background:transparent;border:0;outline:0;box-shadow:none}
+.logo{left:2.5%;top:0;width:25%;height:5.5%}
+.home{right:2.0%;top:0;width:12%;height:5.5%}
+.nav-about{left:8%;bottom:0;width:27%;height:5.2%}
+.nav-menu{left:36.5%;bottom:0;width:27%;height:5.2%}
+.nav-map{right:8%;bottom:0;width:27%;height:5.2%}
+#map-panel{display:none;position:absolute;z-index:10;left:8.9%;top:12.95%;width:68.9%;height:42.2%;overflow:hidden;border-radius:48px;background:#eadfce;box-shadow:0 2px 12px rgba(70,35,35,.12)}
+#map{width:100%;height:100%;cursor:grab}
+#map:active{cursor:grabbing}
+.leaflet-container{font-family:Arial,sans-serif}
+.wine-marker{width:36px;height:48px;filter:drop-shadow(0 2px 3px rgba(40,15,20,.3))}
+.wine-marker svg{display:block;width:36px;height:48px}
+.leaflet-popup-content-wrapper{border-radius:12px}
+.leaflet-popup-content{color:#59343b;line-height:1.5}
+.map-controls{position:absolute;z-index:800;right:16px;bottom:16px;width:48px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:7px;border-radius:18px;background:rgba(255,250,244,.96);box-shadow:0 2px 10px rgba(60,30,30,.18)}
+.map-controls button{width:30px;height:30px;border:0;border-radius:50%;background:#f0dcd6;color:var(--wine);font-size:21px;line-height:1;cursor:pointer}
+.map-controls input{width:20px;height:100px;writing-mode:vertical-lr;direction:rtl;accent-color:var(--wine)}
+.leaflet-control-attribution{font-size:9px!important}
+@media (prefers-reduced-motion:no-preference){#screen{transition:opacity .12s ease}}
+</style>
+</head>
+<body>
+<div id="viewport">
+ <main id="app" aria-label="DOHAN 1주년 기념 카페 앱">
+  <img id="screen" src="assets/main.webp" alt="DOHAN’s 1st Anniversary Cafe 메인 화면">
+  <a class="hit logo" href="#profile" data-go="profile" aria-label="DOHAN 프로필"></a>
+  <a class="hit home" href="#main" data-go="main" aria-label="홈으로 이동" hidden></a>
+  <a class="hit nav-about" href="#about" data-go="about" aria-label="ABOUT"></a>
+  <a class="hit nav-menu" href="#menu" data-go="menu" aria-label="MENU"></a>
+  <a class="hit nav-map" href="#map" data-go="map" aria-label="MAP"></a>
+  <section id="map-panel" aria-label="대전광역시 중구 은행동 65-5 지도">
+   <div id="map"></div>
+   <div class="map-controls">
+    <button id="plus" type="button" aria-label="확대">+</button>
+    <input id="zoom" type="range" min="14" max="20" value="18" step="1" aria-label="지도 확대 수준">
+    <button id="minus" type="button" aria-label="축소">−</button>
+   </div>
+  </section>
+ </main>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+ integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(() => {
+ const pages={main:"assets/main.webp",profile:"assets/profile.webp",about:"assets/about.webp",menu:"assets/menu.webp",map:"assets/map-base.webp"};
+ const labels={main:"메인 화면",profile:"DOHAN 프로필",about:"ABOUT",menu:"MENU",map:"MAP"};
+ const app=document.getElementById("app"), screen=document.getElementById("screen");
+ const home=document.querySelector(".home"), mapPanel=document.getElementById("map-panel");
+ let map=null;
+ const venue=[36.328479,127.4294053];
+
+ function fitApp(){
+   const scale=Math.min(window.innerWidth/1080,window.innerHeight/1920);
+   app.style.transform=`scale(${scale})`;
+ }
+ window.addEventListener("resize",fitApp); fitApp();
+
+ function initMap(){
+   if(map || !window.L) return;
+   map=L.map("map",{zoomControl:true,scrollWheelZoom:true,doubleClickZoom:true}).setView(venue,18);
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+     maxZoom:20,
+     attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+   }).addTo(map);
+   const icon=L.divIcon({
+     className:"",
+     html:'<div class="wine-marker"><svg viewBox="0 0 36 48" xmlns="http://www.w3.org/2000/svg"><path d="M18 2C9.2 2 3 8.4 3 16.5 3 27.4 18 45 18 45s15-17.6 15-28.5C33 8.4 26.8 2 18 2Z" fill="#71343d" stroke="#fff3e7" stroke-width="1.7"/><circle cx="18" cy="16.5" r="6" fill="#f5e9d8"/><path d="M14.5 16.5h7M18 13v7" stroke="#71343d" stroke-width="1.4" stroke-linecap="round"/></svg></div>',
+     iconSize:[36,48],iconAnchor:[18,46],popupAnchor:[0,-42]
+   });
+   L.marker(venue,{icon}).addTo(map).bindPopup(
+    '<strong style="color:#71343d">DOHAN 1st Anniversary Café</strong><br>대전광역시 중구 은행동 65-5<br>대종로480번길 53, 3층'
+   ).openPopup();
+   const zoom=document.getElementById("zoom");
+   map.on("zoomend",()=>zoom.value=map.getZoom());
+   zoom.addEventListener("input",()=>map.setZoom(Number(zoom.value)));
+   document.getElementById("plus").addEventListener("click",()=>map.zoomIn());
+   document.getElementById("minus").addEventListener("click",()=>map.zoomOut());
+   setTimeout(()=>map.invalidateSize(),120);
+ }
+ function go(page,writeHash=true){
+   if(!pages[page]) page="main";
+   screen.src=pages[page]; screen.alt="DOHAN 1주년 기념 카페 — "+labels[page];
+   document.title="DOHAN — "+labels[page];
+   home.hidden=(page==="main");
+   mapPanel.style.display=(page==="map")?"block":"none";
+   if(writeHash) history.pushState({page},"","#"+page);
+   if(page==="map"){initMap();setTimeout(()=>map&&map.invalidateSize(),150);}
+ }
+ document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{
+   e.preventDefault();go(a.dataset.go);
+ }));
+ window.addEventListener("popstate",e=>{
+   const p=(e.state&&e.state.page)||location.hash.slice(1)||"main";
+   go(p,false);
+ });
+ const initial=location.hash.slice(1);
+ go(pages[initial]?initial:"main",false);
+})();
+</script>
+</body>
+</html>
