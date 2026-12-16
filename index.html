@@ -30,22 +30,15 @@ body{font-family:Georgia,"Noto Serif KR",serif;color:var(--ink);display:flex;jus
   position:absolute;z-index:10;left:0;right:0;bottom:0;height:7.2%;
   display:grid;grid-template-columns:repeat(3,1fr);align-items:center;
   background:var(--nav);padding-bottom:env(safe-area-inset-bottom);
-  border-top:1px solid #d9b6ae;
-  box-shadow:0 -3px 12px #6f4b3b0d;
 }
 .bottom-nav button{
   height:100%;border:0;background:transparent;color:var(--navtext);
-  font:clamp(11px,2.55vw,17px) Georgia,serif;letter-spacing:.02em;cursor:pointer;
-  -webkit-tap-highlight-color:transparent;transition:color .2s ease,background-color .2s ease;
-  position:relative;
+  font:clamp(11px,2.55vw,17px) Georgia,serif;letter-spacing:.02em;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:color .18s ease,opacity .18s ease;
 }
-.bottom-nav button:active{background:#dfbdb5}
-.bottom-nav button.active{color:var(--wine);font-weight:700}
-.bottom-nav button.active::before{
-  content:"";position:absolute;z-index:-1;left:50%;top:-25px;
-  transform:translateX(-50%);width:64px;height:42px;
-  background:var(--nav);border-radius:50% 50% 0 0;
-}
+.bottom-nav button:active{opacity:.72}
+.bottom-nav button.active{color:#a96565;font-weight:700}
 button:focus{outline:none}
 button:focus-visible{outline:2px solid var(--wine);outline-offset:-4px}
 .map-page{position:relative;width:100%;background:var(--cream)}
