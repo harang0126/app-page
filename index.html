@@ -15,17 +15,24 @@ body{font-family:Georgia,"Noto Serif KR",serif;color:var(--ink);display:flex;jus
   aspect-ratio:9/16;background:var(--cream);overflow:hidden;flex:none;
   box-shadow:0 0 28px #5a453322;
 }
+.fixed-topbar{
+  position:absolute;z-index:12;left:0;right:0;top:0;height:5.5%;
+  background:var(--rose) url('header-fixed.webp') center/100% 100% no-repeat;
+  pointer-events:none;
+}
 .page-scroll{
   position:absolute;inset:0 0 7.2% 0;overflow-y:auto;overflow-x:hidden;
   scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   scroll-behavior:smooth;background:var(--cream);
+  padding-bottom:4%;
+  scroll-padding-bottom:4%;
 }
 .page-scroll::-webkit-scrollbar{display:none}
 .page-image{display:block;width:100%;height:auto;max-width:none;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .page-scroll>.page-image,.page-scroll>.map-page{animation:pageEnter .24s cubic-bezier(.2,.75,.25,1) both}
 @keyframes pageEnter{from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-#homeLogo{position:absolute;z-index:8;left:3.5%;top:0;width:27%;height:5.5%;border:0;background:transparent;cursor:pointer}
-.home-button{position:absolute;z-index:8;right:5%;top:.5%;width:10%;height:5%;border:0;background:transparent;cursor:pointer}
+#homeLogo{position:absolute;z-index:14;left:3.5%;top:0;width:31%;height:5.5%;border:0;background:transparent;cursor:pointer}
+.home-button{position:absolute;z-index:14;right:5%;top:0;width:12%;height:5.5%;border:0;background:transparent;cursor:pointer}
 .bottom-nav{
   position:absolute;z-index:10;left:0;right:0;bottom:0;height:7.2%;
   display:grid;grid-template-columns:repeat(3,1fr);align-items:center;
@@ -60,6 +67,7 @@ button:focus,button:focus-visible{outline:none}
 <body>
 <main class="app-shell" aria-label="DOHAN anniversary cafe app">
   <section class="page-scroll" id="pageScroll" aria-live="polite"></section>
+  <div class="fixed-topbar" aria-hidden="true"></div>
   <button id="homeLogo" aria-label="DOHAN 프로필로 이동" title="DOHAN"></button>
   <button class="home-button" id="homeButton" aria-label="홈으로 이동" title="홈"></button>
   <nav class="bottom-nav" aria-label="페이지 선택">
@@ -79,7 +87,8 @@ function show(page){
   pageScroll.replaceChildren();
   pageScroll.scrollTo({top:0,behavior:'instant'});
   tabs.forEach(t=>t.classList.toggle('active',t.dataset.page===page));
-  homeLogo.style.display=page==='home'?'block':'none';
+  /* DOHAN 로고는 모든 페이지에서 항상 클릭 가능하며 PROFILE로 이동 */
+  homeLogo.style.display='block';
   homeButton.style.display=page==='home'?'none':'block';
 
   if(page==='home') pageScroll.append(image('page1.webp','DOHAN 첫 번째 기념 카페 메인 페이지'));
